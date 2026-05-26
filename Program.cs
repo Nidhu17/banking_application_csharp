@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Transactions;
 
 namespace Bank_Aplication
 {
@@ -28,6 +29,7 @@ namespace Bank_Aplication
             decimal Balance = 1000.00m;
             Console.WriteLine("Available Balance: " + Balance);
 
+
             Console.Write("Enter AccountHolder Name: ");
             AccountHolderName = Console.ReadLine() ?? "";
 
@@ -39,79 +41,109 @@ namespace Bank_Aplication
             Balance = OpeningBalance;
 
             Console.WriteLine($"Opening Balance:{OpeningBalance:C}");
+            List<string> transactionHistory = new List<string>();
+            bool running = true;
+            while(running){
+                Console.Clear();
+                Console.WriteLine("Bank Menu");
+                Console.WriteLine("01.View Account");
+                Console.WriteLine("02.View Balance");
+                Console.WriteLine("03.Deposit");
+                Console.WriteLine("04.Withdraw");
+                Console.WriteLine("05.Transaction History");
+                Console.WriteLine("06.Exit");
 
-            Console.Clear();
+                Console.Write("Enter Your Choice(1-6): ");
+                int choice = int.Parse(Console.ReadLine()!);
 
-            Console.WriteLine("Bank Menu");
-            Console.WriteLine("01.View Account");
-            Console.WriteLine("02.View Balance");
-            Console.WriteLine("03.Deposit");
-            Console.WriteLine("04.Withdraw");
-            Console.WriteLine("05.Exit");
+                switch (choice)
+                {
+                    case 1:
+                        Console.Clear();
+                        Console.WriteLine("Account Details");
+                        Console.WriteLine($"AccountHolderName: {AccountHolderName}");
+                        Console.WriteLine($"AcountNumber: {AcountNumber}");
+                        Console.WriteLine($"Balance: {Balance:C}");
+                        break;
 
-            Console.Write("Enter Your Choice(1-5): ");
-            string choice = Console.ReadLine()!;
+                    case 2:
+                        Console.Clear();
+                        Console.WriteLine($"Balance: {Balance:C}");
+                        break;
 
-            switch (choice)
-            {
-                case "1":
-                    Console.Clear();
-                    Console.WriteLine("Account Details");
-                    Console.WriteLine($"AccountHolderName: {AccountHolderName}");
-                    Console.WriteLine($"AcountNumber: {AcountNumber}");
-                    Console.WriteLine($"Balance: {Balance:C}");
-                    break;
+                    case 3:
+                        Console.Clear();
+                        Console.Write("Enter the deposit amount: ");
+                        decimal depositAmount = Convert.ToDecimal(Console.ReadLine());
 
-                case "2":
-                    Console.Clear();
-                    Console.WriteLine($"Balance: {Balance:C}");
-                    break;
+                        if (depositAmount > 0)
+                        {
+                            Balance += depositAmount;
+                            Console.WriteLine($"{depositAmount:C} deposited successfully!");
+                            Console.WriteLine($"New Balance: {Balance:C}");
 
-                case "3":
-                    Console.Clear();
-                    Console.Write("Enter the deposit amount: ");
-                    decimal depositAmount = Convert.ToDecimal(Console.ReadLine());
+                            transactionHistory.Add($"Deposited: +{depositAmount:C} | New Balance: {Balance:C} |Time:{DateTime.Now}");
 
-                    if (depositAmount > 0)
-                    {
-                        Balance += depositAmount;
-                        Console.WriteLine($"{depositAmount:C} deposited successfully!");
-                        Console.WriteLine($"New Balance: {Balance:C}");
-                    }
-                    else
-                    {
-                        Console.WriteLine("Invalid amount!");
-                    }
-                    break;
+                        }
+                        else
+                        {
+                            Console.WriteLine("Invalid amount!");
+                        }
+                        break;
 
-                case "4":
-                    Console.Clear();
-                    Console.Write("Enter the Withdrawal amount: ");
-                    decimal withdrawAmount = Convert.ToDecimal(Console.ReadLine());
+                    case 4:
+                        Console.Clear();
+                        Console.Write("Enter the Withdrawal amount: ");
+                        decimal withdrawAmount = Convert.ToDecimal(Console.ReadLine());
+                         
+                        if (withdrawAmount <= Balance && withdrawAmount > 0)
+                        {
+                            Balance -= withdrawAmount;
+                            Console.WriteLine($"{withdrawAmount:C} withdrawn successfully!");
+                            Console.WriteLine($"Remaining Balance: {Balance:C}");
 
-                    if (withdrawAmount <= Balance && withdrawAmount > 0)
-                    {
-                        Balance -= withdrawAmount;
-                        Console.WriteLine($"{withdrawAmount:C} withdrawn successfully!");
-                        Console.WriteLine($"Remaining Balance: {Balance:C}");
-                    }
-                    else
-                    {
-                        Console.WriteLine("Insufficient balance!");
-                    }
-                    break;
+                            transactionHistory.Add($"withdrawn: -{withdrawAmount:C}| New Balance:{Balance:C}| Time:{DateTime.Now}");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Insufficient balance!");
+                        }
+                        break;
 
-                case "5":
-                    Console.WriteLine("Thank you for using Amana Bank!");
-                    break;
+                    case 5:
+                        Console.WriteLine("---Transaction History---");
+                        if (transactionHistory.Count == 0)
+                        {
+                            Console.WriteLine("No transactions yet.");
+                        }
+                        else
+                        {
+                            foreach(string trans in transactionHistory){
+                                Console.WriteLine(trans);
+                            }
+                        }
+                        break;
 
-                default:
-                    Console.WriteLine("Invalid Choice!");
-                    break;
+                    case 6:
+                                Console.WriteLine("Thank you for using Amana Bank!");
+                                break;
+
+                            default:
+                                Console.WriteLine("Invalid Choice!");
+                                break;
+
+
+
+                            }
+                if (running)
+                {
+                    Console.WriteLine("Press Enter to continue...");
+                    Console.ReadKey();
+                }
+                
             }
-
-            Console.WriteLine("Press any key to continue...");
-            Console.ReadKey();
+                
+            
         }
 
         static void ShowWelcomeMassage()
